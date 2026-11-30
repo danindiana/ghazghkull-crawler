@@ -1,0 +1,32 @@
+[package]
+name = "parallel_crawler"
+version = "0.2.0"
+edition = "2021"
+
+[workspace]
+exclude = ["GhazghkullrustBFDNE"]
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", default-features = false, features = ["gzip", "brotli", "deflate", "http2", "rustls-tls", "charset"] }
+url = "2"
+dashmap = "6"
+fastrand = "2"
+ahash = "0.8"
+memchr = "2"
+parking_lot = "0.12"
+crossbeam-channel = "0.5"
+ratatui = "0.28"
+crossterm = "0.28"
+
+[dev-dependencies]
+tl = "0.7"
+scraper = "0.19"
+urlencoding = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

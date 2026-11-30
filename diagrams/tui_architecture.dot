@@ -1,0 +1,88 @@
+digraph TuiArchitecture {
+    graph [
+        rankdir=TB,
+        bgcolor="#0d1117",
+        fontname="DejaVu Sans",
+        fontsize=12,
+        pad="0.35",
+        nodesep="0.4",
+        ranksep="0.55",
+        dpi=180,
+        label=<<B><FONT POINT-SIZE="16" COLOR="#f0883e">Ratatui Interactive TUI — Tabbed Dashboard &amp; File Viewer</FONT></B><BR/><FONT POINT-SIZE="10" COLOR="#8b949e">Runs at ~12 FPS on a dedicated blocking thread with panic-safe terminal restoration</FONT>>,
+        labelloc="t"
+    ];
+
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="DejaVu Sans",
+        fontsize=9.5,
+        margin="0.16,0.10",
+        penwidth=1.4
+    ];
+
+    edge [
+        fontname="DejaVu Sans",
+        fontsize=8.5,
+        color="#8b949e",
+        fontcolor="#c9d1d9",
+        arrowsize=0.8,
+        penwidth=1.3
+    ];
+
+    cli [
+        label=<<B>CLI Entrypoint (src/main.rs)</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">--start-url → Crawl + TUI (auto TTY)  |  --browse → Standalone File Viewer  |  --no-tui → Headless</FONT>>,
+        fillcolor="#1f2937", color="#58a6ff", fontcolor="#f0f6fc"
+    ];
+
+    header [
+        label=<<B>Persistent Top Header Bar</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">[1] Crawler  |  [2] Files   •   Status Pill (RUNNING / PAUSED / COMPLETE)   •   Elapsed &amp; Concurrency</FONT>>,
+        fillcolor="#1c2a3a", color="#388bfd", fontcolor="#f0f6fc"
+    ];
+
+    subgraph cluster_tab1 {
+        label=<<B><FONT COLOR="#58a6ff">Tab 1: Crawler Dashboard (Key: 1 / Tab)</FONT></B>>;
+        style="rounded,filled";
+        fillcolor="#161b22";
+        color="#388bfd";
+        penwidth=1.5;
+
+        kpis [
+            label=<<B>4 Live KPI Cards</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">Throughput (pages/s, ms) • Discovery &amp; Queue</FONT><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">Worker Gauge + MB/s • HTTP 2xx/3xx/4xx/5xx/Err</FONT>>,
+            fillcolor="#1c2a3a", color="#58a6ff", fontcolor="#f0f6fc"
+        ];
+        mid [
+            label=<<B>Sparklines &amp; Top Hosts</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">60s Pages/s &amp; Links/s Sparklines</FONT><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">Top Hosts Table (Crawled / Act / Links / Err / MB)</FONT>>,
+            fillcolor="#1c2a3a", color="#58a6ff", fontcolor="#f0f6fc"
+        ];
+        feed [
+            label=<<B>Live Activity Feed</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">Scrollable 250-event ring • [e] Errors-only toggle</FONT><BR/><FONT POINT-SIZE="8" COLOR="#7ee787">Live controls: [Space/p] Pause • [+/-] Concurrency</FONT>>,
+            fillcolor="#1c2a3a", color="#58a6ff", fontcolor="#f0f6fc"
+        ];
+
+        kpis -> mid -> feed [style=invis];
+    }
+
+    subgraph cluster_tab2 {
+        label=<<B><FONT COLOR="#3fb950">Tab 2: Folder &amp; File Viewer (Key: 2 / Tab / --browse)</FONT></B>>;
+        style="rounded,filled";
+        fillcolor="#131d17";
+        color="#238636";
+        penwidth=1.5;
+
+        browser [
+            label=<<B>Directory Browser (38% Left)</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">Starts in crawl_outputs/ • Enter/Bksp navigate</FONT><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">[/] Live Filter • [s] Sort (Name/Size/Newest)</FONT><BR/><FONT POINT-SIZE="8" COLOR="#7ee787">[r] Live Reload • [o] Jump to Outputs</FONT>>,
+            fillcolor="#1a2f23", color="#3fb950", fontcolor="#f0f6fc"
+        ];
+        preview [
+            label=<<B>Instant File Previewer (62% Right)</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">Capped 128 KiB / 2k lines (instant on 35+ MB files)</FONT><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">Binary detection • TSV column / URL / MD colors</FONT><BR/><FONT POINT-SIZE="8" COLOR="#7ee787">PgUp/PgDn &amp; focus-switch line scrolling</FONT>>,
+            fillcolor="#1a2f23", color="#3fb950", fontcolor="#f0f6fc"
+        ];
+
+        browser -> preview [label=" select file ", color="#3fb950"];
+    }
+
+    cli -> header [color="#58a6ff"];
+    header -> kpis [label=" Tab / 1 ", color="#58a6ff"];
+    header -> browser [label=" Tab / 2 / --browse ", color="#3fb950"];
+}

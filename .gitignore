@@ -1,0 +1,28 @@
+# Rust build artifacts
+/target/
+/debug/
+/.rustc_info.json
+**/*.rs.bk
+
+# Crawled data & large output files (kept local, never committed)
+/crawl_outputs/
+*.tsv
+*.txt
+*.tx
+
+# Legacy backup files / stray terminal artifacts
+/Cargo_old.toml
+/Cargo_oldv2.toml
+/Cargo.toml.toml
+/src/mainv2.rs
+/src/mainv3.rs
+/?
+/\030
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

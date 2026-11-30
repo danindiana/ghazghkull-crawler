@@ -1,0 +1,135 @@
+digraph SystemArchitecture {
+    graph [
+        rankdir=LR,
+        bgcolor="#0d1117",
+        fontname="DejaVu Sans",
+        fontsize=12,
+        pad="0.35",
+        nodesep="0.45",
+        ranksep="0.65",
+        splines=true,
+        dpi=180,
+        label=<<B><FONT POINT-SIZE="16" COLOR="#58a6ff">Ghazghkull Crawler (v0.2) — System Architecture &amp; Threading Model</FONT></B><BR/><FONT POINT-SIZE="10" COLOR="#8b949e">Zero-blocking Tokio async core + Dedicated OS TSV writer thread + Dedicated Ratatui TUI thread</FONT>>,
+        labelloc="t",
+        labeljust="c"
+    ];
+
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="DejaVu Sans",
+        fontsize=10,
+        margin="0.18,0.12",
+        penwidth=1.4
+    ];
+
+    edge [
+        fontname="DejaVu Sans",
+        fontsize=8.5,
+        color="#8b949e",
+        fontcolor="#c9d1d9",
+        arrowsize=0.8,
+        penwidth=1.3
+    ];
+
+    // ---- Tokio Async Runtime Cluster ----
+    subgraph cluster_tokio {
+        label=<<B><FONT COLOR="#58a6ff">Tokio Multi-Threaded Async Runtime</FONT></B>>;
+        style="rounded,filled";
+        fillcolor="#161b22";
+        color="#30363d";
+        penwidth=1.5;
+
+        seed [
+            label=<<B>Seed URL</B><BR/><FONT POINT-SIZE="8.5" COLOR="#8b949e">--start-url (normalized)</FONT>>,
+            fillcolor="#1f2937", color="#58a6ff", fontcolor="#f0f6fc"
+        ];
+
+        frontier [
+            label=<<B>CrawlFrontier</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">Host-Aware Round-Robin Ring</FONT><BR/><FONT POINT-SIZE="8" COLOR="#8b949e">Per-host cap • Pause • Dynamic N</FONT>>,
+            fillcolor="#1c2a3a", color="#388bfd", fontcolor="#f0f6fc"
+        ];
+
+        workers [
+            label=<<B>Continuous Worker Pool</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">N Async Tasks (1..512)</FONT><BR/><FONT POINT-SIZE="8" COLOR="#8b949e">Instant tokio::select! cancel</FONT>>,
+            fillcolor="#1c2a3a", color="#388bfd", fontcolor="#f0f6fc"
+        ];
+
+        http [
+            label=<<B>HTTP Client (reqwest)</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">HTTP/2 • rustls-tls • gzip/br</FONT><BR/><FONT POINT-SIZE="8" COLOR="#8b949e">Capped body read + Retry-After</FONT>>,
+            fillcolor="#1a2f23", color="#3fb950", fontcolor="#f0f6fc"
+        ];
+
+        parser [
+            label=<<B>SIMD HTML Parser</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">memchr zero-DOM byte scan</FONT><BR/><FONT POINT-SIZE="8" COLOR="#8b949e">3.1x–17.3x faster vs tl/scraper</FONT>>,
+            fillcolor="#2b2116", color="#d29922", fontcolor="#f0f6fc"
+        ];
+
+        dedupe [
+            label=<<B>128-bit AHash Dedupe</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">DashSet&lt;u128&gt; (16 B / URL)</FONT><BR/><FONT POINT-SIZE="8" COLOR="#8b949e">seen_discovered + seen_crawl</FONT>>,
+            fillcolor="#281d33", color="#a371f7", fontcolor="#f0f6fc"
+        ];
+
+        seed -> frontier [color="#58a6ff"];
+        frontier -> workers [label=" pop(worker_id) ", color="#58a6ff"];
+        workers -> http [label=" GET ", color="#3fb950"];
+        http -> parser [label=" HTML &[u8] ", color="#d29922"];
+        parser -> dedupe [label=" normalized URLs ", color="#a371f7"];
+        dedupe -> frontier [label=" push_batch() ", color="#58a6ff", constraint=false];
+    }
+
+    // ---- Dedicated OS Writer Thread ----
+    subgraph cluster_writer {
+        label=<<B><FONT COLOR="#3fb950">Dedicated OS Disk Thread (tsv-writer)</FONT></B>>;
+        style="rounded,filled";
+        fillcolor="#131d17";
+        color="#238636";
+        penwidth=1.5;
+
+        channel [
+            label=<<B>crossbeam-channel</B><BR/><FONT POINT-SIZE="8.5" COLOR="#8b949e">Lock-free • 1 batch / page</FONT>>,
+            fillcolor="#1a2f23", color="#3fb950", fontcolor="#f0f6fc"
+        ];
+
+        bufwriter [
+            label=<<B>256 KiB BufWriters</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">500ms flush + Sync Barrier</FONT>>,
+            fillcolor="#1a2f23", color="#3fb950", fontcolor="#f0f6fc"
+        ];
+
+        disk [
+            shape=folder,
+            label=<<B>crawl_outputs/</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">&lt;out&gt;.discovered.tsv</FONT><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">&lt;out&gt;.crawled.tsv</FONT>>,
+            fillcolor="#1f2937", color="#3fb950", fontcolor="#f0f6fc"
+        ];
+
+        channel -> bufwriter -> disk [color="#3fb950"];
+    }
+
+    // ---- Dedicated Ratatui TUI Thread ----
+    subgraph cluster_tui {
+        label=<<B><FONT COLOR="#d29922">Dedicated TUI Thread (spawn_blocking • 12 FPS)</FONT></B>>;
+        style="rounded,filled";
+        fillcolor="#1c1914";
+        color="#9e6a03";
+        penwidth=1.5;
+
+        stats [
+            label=<<B>CrawlStats</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">Relaxed Atomics + Host Map</FONT><BR/><FONT POINT-SIZE="8" COLOR="#8b949e">250-item Event Ring Buffer</FONT>>,
+            fillcolor="#2b2116", color="#d29922", fontcolor="#f0f6fc"
+        ];
+
+        tui [
+            label=<<B>Ratatui Dashboard</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">[1] Live Telemetry &amp; Sparklines</FONT><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">[2] Folder / File Viewer</FONT>>,
+            fillcolor="#2b2116", color="#f0883e", fontcolor="#f0f6fc"
+        ];
+
+        stats -> tui [label=" snapshot() ", color="#d29922"];
+    }
+
+    // Cross-plane links
+    dedupe -> channel [label=" discovered batch ", color="#3fb950"];
+    workers -> channel [label=" crawled line ", color="#3fb950"];
+    workers -> stats [label=" atomic inc ", style=dashed, color="#d29922"];
+    tui -> frontier [label=" Pause / +/- Conc / Stop ", style=dashed, color="#f0883e", constraint=false];
+    disk -> tui [label=" 128 KiB preview ", style=dotted, color="#d29922", constraint=false];
+}

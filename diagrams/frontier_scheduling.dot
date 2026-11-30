@@ -1,0 +1,86 @@
+digraph FrontierScheduling {
+    graph [
+        rankdir=TB,
+        bgcolor="#0d1117",
+        fontname="DejaVu Sans",
+        fontsize=12,
+        pad="0.35",
+        nodesep="0.4",
+        ranksep="0.55",
+        dpi=180,
+        label=<<B><FONT POINT-SIZE="16" COLOR="#58a6ff">Concurrency Scheduling: Legacy Batch Barrier vs Host-Aware Frontier</FONT></B><BR/><FONT POINT-SIZE="10" COLOR="#8b949e">Eliminating tail-latency stalls, bounded-channel deadlocks, and single-host worker starvation</FONT>>,
+        labelloc="t"
+    ];
+
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="DejaVu Sans",
+        fontsize=9.5,
+        margin="0.16,0.10",
+        penwidth=1.4
+    ];
+
+    edge [
+        fontname="DejaVu Sans",
+        fontsize=8.5,
+        color="#8b949e",
+        fontcolor="#c9d1d9",
+        arrowsize=0.8,
+        penwidth=1.3
+    ];
+
+    // ---- Legacy v0.1 ----
+    subgraph cluster_legacy {
+        label=<<B><FONT COLOR="#f85149">Legacy v0.1 (Batch Barrier — Bottlenecked)</FONT></B>>;
+        style="rounded,filled";
+        fillcolor="#1c1416";
+        color="#da3633";
+        penwidth=1.5;
+
+        l_chan [
+            label=<<B>Bounded mpsc::channel(20000)</B><BR/><FONT POINT-SIZE="8.5" COLOR="#8b949e">Naive FIFO — single host can flood head</FONT>>,
+            fillcolor="#2a1a1c", color="#f85149", fontcolor="#f0f6fc"
+        ];
+        l_batch [
+            label=<<B>Pull Batch (128 URLs)</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">stream::iter.buffer_unordered(64).collect().await</FONT>>,
+            fillcolor="#2a1a1c", color="#f85149", fontcolor="#f0f6fc"
+        ];
+        l_stall [
+            label=<<B>Failure Modes</B><BR/><FONT POINT-SIZE="8.5" COLOR="#ffa198">• 1 slow retry stalls 63 idle workers</FONT><BR/><FONT POINT-SIZE="8.5" COLOR="#ffa198">• Batch &gt; 20k links = 100% DEADLOCK</FONT><BR/><FONT POINT-SIZE="8.5" COLOR="#ffa198">• 64 workers block on 1 host semaphore</FONT><BR/><FONT POINT-SIZE="8.5" COLOR="#ffa198">• Hangs forever when crawl finishes</FONT>>,
+            fillcolor="#36181b", color="#f85149", fontcolor="#f0f6fc"
+        ];
+
+        l_chan -> l_batch [color="#f85149"];
+        l_batch -> l_stall [color="#f85149"];
+        l_batch -> l_chan [label=" txc.send().await\n(deadlock if full!) ", style=dashed, color="#ff7b72"];
+    }
+
+    // ---- Optimized v0.2 ----
+    subgraph cluster_new {
+        label=<<B><FONT COLOR="#3fb950">Optimized v0.2 (Host-Aware Round-Robin CrawlFrontier)</FONT></B>>;
+        style="rounded,filled";
+        fillcolor="#131d17";
+        color="#238636";
+        penwidth=1.5;
+
+        n_hosts [
+            label=<<B>Per-Host Queues (AHashMap)</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">host-a: [url1, url2, …] (in_flight=8/8 SATURATED)</FONT><BR/><FONT POINT-SIZE="8.5" COLOR="#7ee787">host-b: [url3, url4, …] (in_flight=2/8 READY)</FONT><BR/><FONT POINT-SIZE="8.5" COLOR="#7ee787">host-c: [url5, …]       (in_flight=0/8 READY)</FONT>>,
+            fillcolor="#1a2f23", color="#3fb950", fontcolor="#f0f6fc"
+        ];
+
+        n_ring [
+            label=<<B>ready_hosts Ring (VecDeque)</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">Contains ONLY hosts with urls &gt; 0 AND in_flight &lt; per_host</FONT><BR/><FONT POINT-SIZE="8" COLOR="#8b949e">Round-robin pop_front → push_back for cross-host fairness</FONT>>,
+            fillcolor="#1c2a3a", color="#58a6ff", fontcolor="#f0f6fc"
+        ];
+
+        n_workers [
+            label=<<B>Continuous Worker Pool</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">Workers immediately pull next ready host on completion</FONT><BR/><FONT POINT-SIZE="8.5" COLOR="#7ee787">• Zero batch stalls • Zero deadlocks</FONT><BR/><FONT POINT-SIZE="8.5" COLOR="#7ee787">• Auto-exits when queued == 0 &amp;&amp; in_flight == 0</FONT>>,
+            fillcolor="#1a2f23", color="#3fb950", fontcolor="#f0f6fc"
+        ];
+
+        n_hosts -> n_ring [label=" ready hosts only ", color="#58a6ff"];
+        n_ring -> n_workers [label=" O(1) pop() ", color="#3fb950"];
+        n_workers -> n_hosts [label=" complete(host) → re-admit if < per_host ", style=dashed, color="#3fb950"];
+    }
+}

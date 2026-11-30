@@ -1,0 +1,80 @@
+digraph ParserPipeline {
+    graph [
+        rankdir=LR,
+        bgcolor="#0d1117",
+        fontname="DejaVu Sans",
+        fontsize=12,
+        pad="0.35",
+        nodesep="0.35",
+        ranksep="0.55",
+        dpi=180,
+        label=<<B><FONT POINT-SIZE="16" COLOR="#d29922">Zero-DOM SIMD HTML Link Extraction &amp; URL Normalization Pipeline</FONT></B><BR/><FONT POINT-SIZE="10" COLOR="#8b949e">3.10x–3.28x faster on link-dense HTML and 16.1x–17.3x faster on 0-link HTML vs legacy tl + scraper</FONT>>,
+        labelloc="t"
+    ];
+
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="DejaVu Sans",
+        fontsize=9.5,
+        margin="0.16,0.10",
+        penwidth=1.4
+    ];
+
+    edge [
+        fontname="DejaVu Sans",
+        fontsize=8.5,
+        color="#8b949e",
+        fontcolor="#c9d1d9",
+        arrowsize=0.8,
+        penwidth=1.3
+    ];
+
+    raw [
+        label=<<B>Raw HTML &amp;[u8]</B><BR/><FONT POINT-SIZE="8.5" COLOR="#8b949e">Post-redirect final_url</FONT><BR/><FONT POINT-SIZE="8" COLOR="#8b949e">Tolerates non-UTF-8</FONT>>,
+        fillcolor="#1f2937", color="#58a6ff", fontcolor="#f0f6fc"
+    ];
+
+    base_norm [
+        label=<<B>Parse Base Once</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">normalize_base_host()</FONT><BR/><FONT POINT-SIZE="8" COLOR="#8b949e">Strip www. &amp; :80/:443 once</FONT>>,
+        fillcolor="#1c2a3a", color="#388bfd", fontcolor="#f0f6fc"
+    ];
+
+    simd [
+        label=<<B>SIMD memchr(b'&lt;')</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">Zero DOM allocations</FONT><BR/><FONT POINT-SIZE="8" COLOR="#8b949e">Jumps straight tag-to-tag</FONT>>,
+        fillcolor="#2b2116", color="#d29922", fontcolor="#f0f6fc"
+    ];
+
+    skip [
+        label=<<B>Skip Non-Link Blocks</B><BR/><FONT POINT-SIZE="8.5" COLOR="#ffa198">&lt;!-- comments --&gt;</FONT><BR/><FONT POINT-SIZE="8.5" COLOR="#ffa198">&lt;script&gt; / &lt;style&gt;</FONT>>,
+        fillcolor="#2a1a1c", color="#f85149", fontcolor="#f0f6fc"
+    ];
+
+    anchor [
+        label=<<B>&lt;a href&gt; &amp; &lt;base href&gt;</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">Quoted &amp; unquoted attrs</FONT><BR/><FONT POINT-SIZE="8" COLOR="#8b949e">Cow &amp;amp; entity decode</FONT>>,
+        fillcolor="#2b2116", color="#f0883e", fontcolor="#f0f6fc"
+    ];
+
+    raw_dedupe [
+        label=<<B>Raw Slice Pre-Dedupe</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">AHashSet&lt;&amp;[u8]&gt;</FONT><BR/><FONT POINT-SIZE="8" COLOR="#7ee787">Skips Url::join on dups</FONT>>,
+        fillcolor="#281d33", color="#a371f7", fontcolor="#f0f6fc"
+    ];
+
+    resolve [
+        label=<<B>Resolve &amp; Normalize</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">Zero-alloc scheme reject</FONT><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">Strip trackers &amp; sort query</FONT><BR/><FONT POINT-SIZE="8" COLOR="#7ee787">Zero-alloc fast path</FONT>>,
+        fillcolor="#1a2f23", color="#3fb950", fontcolor="#f0f6fc"
+    ];
+
+    fp [
+        label=<<B>128-bit AHash FP</B><BR/><FONT POINT-SIZE="8.5" COLOR="#c9d1d9">Local + Global DashSet</FONT><BR/><FONT POINT-SIZE="8" COLOR="#8b949e">Enqueue unique URLs once</FONT>>,
+        fillcolor="#281d33", color="#a371f7", fontcolor="#f0f6fc"
+    ];
+
+    raw -> base_norm [color="#58a6ff"];
+    base_norm -> simd [color="#d29922"];
+    simd -> skip [label=" comments/JS/CSS ", color="#f85149"];
+    simd -> anchor [label=" <a> / <base> ", color="#f0883e"];
+    anchor -> raw_dedupe [label=" &[u8] ", color="#a371f7"];
+    raw_dedupe -> resolve [label=" unique raw href ", color="#3fb950"];
+    resolve -> fp [label=" canonical String ", color="#a371f7"];
+}
