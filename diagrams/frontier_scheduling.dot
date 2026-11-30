@@ -4,11 +4,10 @@ digraph FrontierScheduling {
         bgcolor="#0d1117",
         fontname="DejaVu Sans",
         fontsize=12,
-        pad="0.35",
-        nodesep="0.4",
-        ranksep="0.55",
-        dpi=180,
-        label=<<B><FONT POINT-SIZE="16" COLOR="#58a6ff">Concurrency Scheduling: Legacy Batch Barrier vs Host-Aware Frontier</FONT></B><BR/><FONT POINT-SIZE="10" COLOR="#8b949e">Eliminating tail-latency stalls, bounded-channel deadlocks, and single-host worker starvation</FONT>>,
+        pad="0.30",
+        nodesep="0.35",
+        ranksep="0.48",
+        label=<<B><FONT POINT-SIZE="17" COLOR="#58a6ff">Concurrency Scheduling: Legacy Batch Barrier vs Host-Aware Frontier</FONT></B><BR/><FONT POINT-SIZE="11" COLOR="#8b949e">Eliminating tail-latency stalls, bounded-channel deadlocks, and single-host worker starvation</FONT>>,
         labelloc="t"
     ];
 

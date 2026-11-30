@@ -68,7 +68,7 @@ Ghazghkull isolates async network I/O, disk I/O, and terminal rendering across t
 
 <p align="center">
   <a href="diagrams/architecture.svg">
-    <img src="diagrams/architecture.svg" alt="Ghazghkull System Architecture" width="100%" />
+    <img src="diagrams/architecture.png" alt="Ghazghkull System Architecture" width="100%" />
   </a>
   <br/>
   <sub><em>System Architecture &amp; Threading Model — View <a href="diagrams/architecture.svg">SVG</a> | <a href="diagrams/architecture.png">PNG</a> | <a href="diagrams/architecture.dot">DOT source</a></em></sub>
@@ -90,7 +90,7 @@ Traditional async crawlers often pull fixed batches (`batch_size = 128`) and wai
 
 <p align="center">
   <a href="diagrams/frontier_scheduling.svg">
-    <img src="diagrams/frontier_scheduling.svg" alt="Host-Aware Frontier Scheduling" width="100%" />
+    <img src="diagrams/frontier_scheduling.png" alt="Host-Aware Frontier Scheduling" width="100%" />
   </a>
   <br/>
   <sub><em>Legacy Batch Barrier vs Host-Aware Round-Robin Frontier — View <a href="diagrams/frontier_scheduling.svg">SVG</a> | <a href="diagrams/frontier_scheduling.png">PNG</a> | <a href="diagrams/frontier_scheduling.dot">DOT source</a></em></sub>
@@ -109,7 +109,7 @@ Instead of constructing an entire DOM tree (`tl` / `scraper` / `html5ever`) just
 
 <p align="center">
   <a href="diagrams/parser_pipeline.svg">
-    <img src="diagrams/parser_pipeline.svg" alt="SIMD HTML Parser Pipeline" width="100%" />
+    <img src="diagrams/parser_pipeline.png" alt="SIMD HTML Parser Pipeline" width="100%" />
   </a>
   <br/>
   <sub><em>Zero-DOM SIMD HTML Parser &amp; URL Normalization Pipeline — View <a href="diagrams/parser_pipeline.svg">SVG</a> | <a href="diagrams/parser_pipeline.png">PNG</a> | <a href="diagrams/parser_pipeline.dot">DOT source</a></em></sub>
@@ -146,7 +146,7 @@ The TUI automatically activates in interactive terminals (or pass `--tui` / `--n
 
 <p align="center">
   <a href="diagrams/tui_architecture.svg">
-    <img src="diagrams/tui_architecture.svg" alt="Ratatui TUI Architecture" width="100%" />
+    <img src="diagrams/tui_architecture.png" alt="Ratatui TUI Architecture" width="100%" />
   </a>
   <br/>
   <sub><em>Ratatui Tabbed Dashboard &amp; File Viewer Architecture — View <a href="diagrams/tui_architecture.svg">SVG</a> | <a href="diagrams/tui_architecture.png">PNG</a> | <a href="diagrams/tui_architecture.dot">DOT source</a></em></sub>
@@ -325,7 +325,7 @@ To regenerate all images after editing any `.dot` file:
 for f in diagrams/*.dot; do
   base="${f%.dot}"
   dot -Tsvg "$f" -o "${base}.svg"
-  dot -Tpng "$f" -o "${base}.png"
+  dot -Tpng -Gdpi=150 "$f" -o "${base}.png"
 done
 ```
 

@@ -4,11 +4,10 @@ digraph TuiArchitecture {
         bgcolor="#0d1117",
         fontname="DejaVu Sans",
         fontsize=12,
-        pad="0.35",
-        nodesep="0.4",
-        ranksep="0.55",
-        dpi=180,
-        label=<<B><FONT POINT-SIZE="16" COLOR="#f0883e">Ratatui Interactive TUI — Tabbed Dashboard &amp; File Viewer</FONT></B><BR/><FONT POINT-SIZE="10" COLOR="#8b949e">Runs at ~12 FPS on a dedicated blocking thread with panic-safe terminal restoration</FONT>>,
+        pad="0.30",
+        nodesep="0.35",
+        ranksep="0.48",
+        label=<<B><FONT POINT-SIZE="17" COLOR="#f0883e">Ratatui Interactive TUI — Tabbed Dashboard &amp; File Viewer</FONT></B><BR/><FONT POINT-SIZE="11" COLOR="#8b949e">Runs at ~12 FPS on a dedicated blocking thread with panic-safe terminal restoration</FONT>>,
         labelloc="t"
     ];
 
