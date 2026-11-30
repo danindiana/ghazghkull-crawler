@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logo.png" alt="Ghazghkull Crawler Logo" width="220" />
+
 # Ghazghkull Crawler (`ghazghkull-crawler`)
 
 ### High-Performance Concurrent Rust Web Crawler & Enumerator with Interactive Ratatui TUI
@@ -289,6 +291,8 @@ ghazghkull-crawler/
 ├── Cargo.toml                 # Dependencies & LTO release profile
 ├── LICENSE                    # MIT License
 ├── README.md                  # Full documentation & benchmarks
+├── assets/
+│   └── logo.png               # Ork-themed Ghazghkull Crawler emblem logo
 ├── diagrams/                  # Graphviz sources (.dot) + rendered .svg & .png visuals
 │   ├── architecture.{dot,svg,png}
 │   ├── frontier_scheduling.{dot,svg,png}
